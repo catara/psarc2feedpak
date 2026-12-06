@@ -66,7 +66,7 @@ class Tools:
         wem.write_bytes(wem_bytes)
         _run([self.vgmstream, "-o", str(wav), str(wem)])
         _run([self.ffmpeg, "-y", "-i", str(wav),
-              "-c:a", "libvorbis", "-q:a", str(quality), str(out_ogg)])
+              "-strict", "-2", "-c:a", "vorbis", "-q:a", str(quality), str(out_ogg)])
         wem.unlink()
         wav.unlink()
 

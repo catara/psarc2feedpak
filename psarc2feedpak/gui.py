@@ -406,6 +406,20 @@ class App:
         win.grab_set()
         tpl.focus_set()
 
+    # Adds existing .psarc files to the song queue without duplicates and refreshes UI state.
+    def add_files(self, file_paths):
+        added = False
+        for raw in file_paths:
+            if not raw:
+                continue
+            p = str(Path(raw).expanduser().resolve())
+            if Path(p).is_file() and p not in self.paths:
+                self.paths.append(p)
+                self.filelist.insert("end", f"  {Path(p).name}")
+                added = True
+        if added:
+            self._refresh_count()
+
     # --- file selection ----------------------------------------------------
     def pick_files(self):
         picked = filedialog.askopenfilenames(
@@ -518,9 +532,26 @@ class App:
         self.log.config(state="disabled")
 
 
-def main():
+# Parses -i/--input flags and positional .psarc paths so DLCBuilder can launch with files pre-loaded.
+def _parse_input_psarcs(argv):
+    import argparse
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("-i", "--input", dest="inputs", action="append", default=[])
+    parser.add_argument("files", nargs="*")
+    known, _ = parser.parse_known_args(argv)
+    candidates = []
+    for item in (known.inputs or []) + (known.files or []):
+        if item.lower().endswith(".psarc") or Path(item).exists():
+            candidates.append(item)
+    return candidates
+
+
+def main(argv=None):
+    initial_files = _parse_input_psarcs(sys.argv[1:] if argv is None else argv)
     root = tk.Tk()
-    App(root)
+    app = App(root)
+    if initial_files:
+        root.after(150, lambda files=initial_files: app.add_files(files))
     root.mainloop()
 
 
