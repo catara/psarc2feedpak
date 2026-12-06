@@ -28,3 +28,14 @@
 cd /Users/ladmin/psarc2feedpak
 chmod +x setup-and-build-psarc2feedpak.sh
 ./setup-and-build-psarc2feedpak.sh --run
+
+---
+
+## 3. Last Build Info and Build Version History
+
+* **Last Build:** `b0.1.2.2026-12-06_22:41:05`
+
+| Build # | Build Version | Date and Time | Author | Changes / Summary |
+| :--- | :--- | :--- | :--- | :--- |
+| `1` | `b0.1.1.2026-12-06_04:49:09` | 2026-12-06 04:49:09 | `catara&gemini.app` | Initial macOS `.app` build setup, Tcl/Tk 9.1 bundling, and Homebrew `PATH`. |
+| `2` | `b0.1.2.2026-12-06_22:41:05` | 2026-12-06 22:41:05 | `catara&gemini.app` | Added `-i` / `--input` and positional `.psarc` CLI auto-load in `psarc2feedpak/gui.py`. |
