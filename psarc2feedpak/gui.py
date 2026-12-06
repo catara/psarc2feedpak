@@ -18,6 +18,21 @@ from pathlib import Path
 from tkinter import filedialog, font as tkfont, ttk
 
 from . import __version__, settings
+try:
+    from ._build_info import (
+        BUILD_DATE as _BUILD_DATE,
+        BUILD_SHORT as _BUILD_SHORT,
+        BUILD_VERSION as _BUILD_VERSION,
+        FORK_NAME as _FORK_NAME,
+        FORK_URL as _FORK_URL,
+    )
+except ImportError:
+    _BUILD_SHORT = "b0.1.b1"
+    _BUILD_VERSION = "b0.1.1"
+    _BUILD_DATE = ""
+    _FORK_NAME = "catara's fork"
+    _FORK_URL = "https://github.com/catara/psarc2feedpak"
+
 from .audio import Tools
 from .convert import convert, ConversionError
 from .settings import Options, render_name
@@ -167,8 +182,8 @@ class App:
         header.pack(fill="x", padx=16, pady=(14, 10))
         ttk.Label(header, text=APP_TITLE, style="Title.TLabel"
                   ).pack(side="left")
-        ttk.Label(header, text=f"v{__version__}", style="Muted.TLabel"
-                  ).pack(side="left", padx=(9, 0), pady=(7, 0))
+        ttk.Label(header, text=f"v{__version__}  ·  catara's {_BUILD_SHORT}",
+                  style="Muted.TLabel").pack(side="left", padx=(9, 0), pady=(7, 0))
         ttk.Button(header, text="⚙  Settings", command=self.open_settings
                    ).pack(side="right")
         ttk.Label(header, text="Rocksmith .psarc  →  feedpak",
@@ -394,8 +409,37 @@ class App:
             settings.save(self.options)
             win.destroy()
 
+        fork_frame = tk.Frame(
+            body, background=SUNKEN, highlightthickness=1,
+            highlightbackground=BORDER, highlightcolor=BORDER)
+        fork_frame.grid(row=r, column=0, columnspan=2, sticky="we", pady=(14, 0)); r += 1
+        fork_inner = tk.Frame(fork_frame, background=SUNKEN)
+        fork_inner.pack(fill="x", padx=10, pady=8)
+        tk.Label(
+            fork_inner,
+            text=f"v{__version__}  ·  {_FORK_NAME} ({_BUILD_SHORT})",
+            background=SUNKEN, foreground=TEXT, font=("Segoe UI Semibold", 9),
+        ).pack(anchor="w")
+        if _BUILD_VERSION:
+            build_meta = _BUILD_VERSION if not _BUILD_DATE else f"{_BUILD_VERSION}  ({_BUILD_DATE})"
+            tk.Label(
+                fork_inner,
+                text=f"Build: {build_meta}",
+                background=SUNKEN, foreground=MUTED, font=("Segoe UI", 8),
+            ).pack(anchor="w", pady=(2, 0))
+        fork_link = tk.Label(
+            fork_inner,
+            text=_FORK_URL,
+            background=SUNKEN, foreground=LINK, cursor="hand2", font=("Segoe UI", 9),
+        )
+        link_font = tkfont.Font(fork_link, fork_link.cget("font"))
+        link_font.configure(underline=True)
+        fork_link.configure(font=link_font)
+        fork_link.pack(anchor="w", pady=(3, 0))
+        fork_link.bind("<Button-1>", lambda e: webbrowser.open(_FORK_URL))
+
         btns = ttk.Frame(body)
-        btns.grid(row=r, column=0, columnspan=2, sticky="we", pady=(14, 0))
+        btns.grid(row=r, column=0, columnspan=2, sticky="we", pady=(12, 0))
         ttk.Button(btns, text="Restore defaults", command=restore
                    ).pack(side="left")
         ttk.Button(btns, text="Save", style="Accent.TButton", command=do_save
